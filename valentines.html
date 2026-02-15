@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Be My Valentine 💖</title>
+<style>
+  body {
+    margin: 0;
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: linear-gradient(135deg, #ff758c, #ff7eb3);
+    font-family: Arial, sans-serif;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .container {
+    text-align: center;
+    position: relative;
+    z-index: 1; /* Ensure above hearts/fireworks */
+  }
+
+  h1 {
+    color: white;
+    font-size: 40px;
+    margin-bottom: 60px;
+  }
+
+  .btn {
+    width: 140px;
+    height: 50px;
+    font-size: 18px;
+    border: none;
+    border-radius: 30px;
+    cursor: pointer;
+    position: absolute; /* position relative to body for free movement */
+    top: 200px; /* vertically fixed */
+    transition: all 0.5s ease; /* smooth movement */
+  }
+
+  #yesBtn {
+    left: calc(50% - 100px); /* move a bit left for spacing */
+    background-color: #28a745;
+    color: white;
+  }
+
+  #noBtn {
+    left: calc(50% + 20px); /* move a bit right for spacing */
+    background-color: #dc3545;
+    color: white;
+  }
+
+  .heart {
+    position: absolute;
+    color: white;
+    font-size: 20px;
+    animation: floatUp 6s linear infinite;
+    opacity: 0.7;
+  }
+
+  @keyframes floatUp {
+    from { transform: translateY(100vh); opacity: 1; }
+    to { transform: translateY(-10vh); opacity: 0; }
+  }
+
+  .firework {
+    position: absolute;
+    border-radius: 50%;
+    pointer-events: none;
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <h1>Will you be my Valentine? 💖</h1>
+  <button class="btn" id="yesBtn">Yes 💕</button>
+  <button class="btn" id="noBtn">No 💔</button>
+</div>
+
+<script>
+const yesBtn = document.getElementById("yesBtn");
+const noBtn = document.getElementById("noBtn");
+
+// Floating hearts
+function createHeart() {
+  const heart = document.createElement("div");
+  heart.classList.add("heart");
+  heart.innerHTML = "❤";
+  heart.style.left = Math.random() * window.innerWidth + "px";
+  heart.style.fontSize = (Math.random() * 20 + 10) + "px";
+  heart.style.animationDuration = (Math.random() * 3 + 3) + "s";
+  document.body.appendChild(heart);
+  setTimeout(() => heart.remove(), 6000);
+}
+setInterval(createHeart, 300);
+
+// Fireworks on Yes click
+yesBtn.addEventListener("click", () => {
+  document.body.innerHTML = `
+    <div style="display:flex;justify-content:center;align-items:center;height:100vh;background:#ff4d6d;color:white;font-size:40px;font-family:Arial;flex-direction:column;">
+      Yaaay!!! 💖🥰<br>
+      You just made my day!
+    </div>
+  `;
+  startFireworks();
+});
+
+// Fireworks function
+function startFireworks() {
+  const bursts = 8;
+  for (let b = 0; b < bursts; b++) {
+    setTimeout(() => {
+      createBurst(window.innerWidth / 2, window.innerHeight / 2);
+    }, b * 300);
+  }
+}
+
+function createBurst(xOrigin, yOrigin) {
+  const particles = 50;
+  for (let i = 0; i < particles; i++) {
+    const firework = document.createElement("div");
+    firework.classList.add("firework");
+    firework.style.width = "6px";
+    firework.style.height = "6px";
+    firework.style.backgroundColor = `hsl(${Math.random()*360},100%,50%)`;
+    firework.style.left = xOrigin + "px";
+    firework.style.top = yOrigin + "px";
+    document.body.appendChild(firework);
+
+    const angle = Math.random() * 2 * Math.PI;
+    const distance = Math.random() * 300 + 50;
+    const x = distance * Math.cos(angle);
+    const y = distance * Math.sin(angle);
+
+    firework.animate([
+      { transform: 'translate(0px,0px)', opacity: 1 },
+      { transform: `translate(${x}px, ${y}px)`, opacity: 0 }
+    ], {
+      duration: 1000 + Math.random() * 1000,
+      easing: 'ease-out'
+    });
+
+    setTimeout(() => firework.remove(), 2000);
+  }
+}
+
+// Smooth random movement for No button
+function moveNoButton() {
+  const padding = 10;
+  const btnWidth = noBtn.offsetWidth;
+  const btnHeight = noBtn.offsetHeight;
+
+  let x, y, attempts = 0;
+
+  do {
+    // random position within viewport
+    x = Math.random() * (window.innerWidth - btnWidth - padding * 2) + padding;
+    y = Math.random() * (window.innerHeight - btnHeight - padding * 2) + padding;
+    attempts++;
+    if (attempts > 100) break; // safety
+  } while (
+    // avoid overlapping Yes button
+    x < yesBtn.offsetLeft + yesBtn.offsetWidth &&
+    x + btnWidth > yesBtn.offsetLeft &&
+    y < yesBtn.offsetTop + yesBtn.offsetHeight &&
+    y + btnHeight > yesBtn.offsetTop
+  );
+
+  // ensure No button is always fully visible
+  noBtn.style.left = Math.max(padding, Math.min(window.innerWidth - btnWidth - padding, x)) + "px";
+  noBtn.style.top = Math.max(padding, Math.min(window.innerHeight - btnHeight - padding, y)) + "px";
+}
+
+// Trigger movement only on hover
+noBtn.addEventListener("mouseover", moveNoButton);
+noBtn.addEventListener("touchstart", moveNoButton);
+
+</script>
+
+</body>
+</html>
